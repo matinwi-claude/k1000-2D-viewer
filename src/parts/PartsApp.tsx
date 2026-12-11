@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LABELS, type AtlasLabel } from './labels';
 import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, specSheet, type CategoryId } from '../data/components';
-import { BUILD_PAYLOADS } from '../data/build';
-import { IconClose } from '../components/Icons';
+import { BUILD_PAYLOADS, RADIO_NAMES } from '../data/build';
+import { IconClose, IconList } from '../components/Icons';
 
 interface Part {
   id: string;
@@ -230,6 +230,8 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
   const [active, setActive] = useState(!EMBED);
   const [hint, setHint] = useState(false);
   const [gesturing, setGesturing] = useState(false);
+  /** the "All Payloads and Radios" names list (bottom-left button) */
+  const [listOpen, setListOpen] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
 
@@ -347,7 +349,8 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
       if (e.key === 'Escape') {
-        if (selected) select(null);
+        if (listOpen) setListOpen(false);
+        else if (selected) select(null);
         else if (pin) setPin(null);
         else if (filter) setFilter(null);
         else setView({ k: 1, x: 0, y: 0 });
@@ -367,7 +370,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected, pin, filter, step, select, zoomAt, size]);
+  }, [selected, pin, filter, listOpen, step, select, zoomAt, size]);
 
   // ── wheel zoom (embedded: only after the viewer was clicked, or with Ctrl/⌘)
   useEffect(() => {
@@ -375,7 +378,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     let hintT = 0;
     let wheelT = 0;
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('.pa-items, .pa-legend')) return;
+      if ((e.target as HTMLElement).closest('.pa-items, .pa-legend, .pa-all')) return;
       if (!active && !e.ctrlKey && !e.metaKey) {
         setHint(true);
         clearTimeout(hintT);
@@ -411,6 +414,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     }
     g.last = null;
     if (!active) setActive(true);
+    setListOpen(false);
     const move = (ev: PointerEvent) => {
       const p = g.pts.get(ev.pointerId);
       if (!p) return;
@@ -600,6 +604,17 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         </div>
       )}
 
+      {!(compact && selected) && (
+        <AllItems
+          open={listOpen}
+          onToggle={() => setListOpen((o) => !o)}
+          onPick={(id) => {
+            setListOpen(false);
+            select(id);
+          }}
+        />
+      )}
+
       <ItemsPanel selected={selected} thumbs={{ ...THUMBS, battery: PART_MAP.battery }} compact={compact} onSelect={select} onStep={step} onGrow={setGrow} />
     </div>
   );
@@ -696,7 +711,13 @@ function ItemsPanel({
             {specSheet(selected).summary && (
               <div className="pa-summary">
                 <dt>Description</dt>
-                <dd>{specSheet(selected).summary}</dd>
+                <dd>
+                  {specSheet(selected)
+                    .summary!.split(/\n\s*\n/)
+                    .map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                </dd>
               </div>
             )}
             {specSheet(selected).extra?.map(([k, v]) => (
@@ -771,7 +792,7 @@ function ItemsPanel({
                   }}
                 >
                   <Thumb p={thumbs[id]} />
-                  <b>{COMPONENT_MAP[id].name}</b>
+                  <b>{COMPONENT_MAP[id].shortName ?? COMPONENT_MAP[id].name}</b>
                 </button>
               ))}
             </div>
@@ -779,6 +800,52 @@ function ItemsPanel({
         ))}
       </div>
     </aside>
+  );
+}
+
+/** "All Payloads and Radios": a small icon button (bottom left) that opens a list of every payload and radio by name. */
+function AllItems({ open, onToggle, onPick }: { open: boolean; onToggle: () => void; onPick: (id: string) => void }) {
+  const listId = useId();
+  const groups: { title: string; rows: { name: string; id?: string }[] }[] = [
+    { title: 'Payloads', rows: ITEMS.filter((id) => ITEM_KIND[id] === 'payload').map((id) => ({ name: COMPONENT_MAP[id].name, id })) },
+    { title: 'Radios', rows: RADIO_NAMES.map((r) => ({ name: r.name, id: r.id && COMPONENT_MAP[r.id] ? r.id : undefined })) },
+  ];
+  return (
+    <div className="pa-all" onPointerDown={(e) => e.stopPropagation()}>
+      {open && (
+        <div className="pa-all-pop" id={listId} role="dialog" aria-label="All payloads and radios">
+          <header>
+            <h2>All Payloads and Radios</h2>
+            <button className="pa-x" onClick={onToggle} aria-label="Close list">
+              <IconClose size={14} />
+            </button>
+          </header>
+          {groups.map((g) => (
+            <section key={g.title}>
+              <h3>
+                {g.title}
+                <i>{g.rows.length}</i>
+              </h3>
+              <ul>
+                {g.rows.map((r) => (
+                  <li key={r.name}>{r.id ? <button onClick={() => onPick(r.id!)}>{r.name}</button> : <span>{r.name}</span>}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+      <button className={`pa-all-btn ${open ? 'on' : ''}`} onClick={onToggle} aria-expanded={open} aria-controls={listId}>
+        <span className="pa-all-ico">
+          <IconList size={16} />
+        </span>
+        <span className="pa-all-txt">
+          All Payloads
+          <br />
+          and Radios
+        </span>
+      </button>
+    </div>
   );
 }
 

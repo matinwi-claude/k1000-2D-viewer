@@ -793,3 +793,171 @@
   grid-template-columns: 1fr;
   gap: 6px;
 }
+
+/* description paragraphs */
+.pa-summary dd p {
+  margin: 0;
+}
+.pa-summary dd p + p {
+  margin-top: 0.7em;
+}
+
+/* "All Payloads and Radios": small icon button, bottom left of the drawing, opening a names list */
+.pa-all {
+  position: absolute;
+  z-index: 11;
+  left: 28px;
+  bottom: 14px;
+}
+.pa-root.embed .pa-all {
+  left: var(--inset);
+}
+.pa-all-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: none;
+  border: 0;
+  color: var(--pa-text);
+  cursor: pointer;
+}
+.pa-all-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--pa-line);
+  background: var(--pa-chip);
+  color: var(--pa-ink);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+.pa-all-txt {
+  font: 8.5px/1.3 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--pa-dim);
+}
+.pa-all-btn:hover .pa-all-ico,
+.pa-all-btn:focus-visible .pa-all-ico {
+  border-color: color-mix(in srgb, var(--pa-hi) 60%, transparent);
+  color: var(--pa-hi);
+}
+.pa-all-btn.on .pa-all-ico {
+  border-color: var(--pa-hi);
+  color: var(--pa-hi);
+  background: color-mix(in srgb, var(--pa-hi) 12%, var(--pa-chip));
+}
+.pa-all-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  width: 250px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0 6px;
+  background: color-mix(in srgb, var(--pa-bg) 92%, transparent);
+  border: 1px solid var(--pa-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: paPop 0.22s var(--ease);
+}
+@keyframes paPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.pa-all-pop > header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 4px 12px 4px 14px;
+  border-bottom: 1px solid var(--pa-line);
+  background: var(--pa-bg);
+}
+.pa-all-pop > header h2 {
+  margin: 0;
+  font: 10px var(--sans);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.pa-all-pop section + section {
+  margin-top: 8px;
+}
+.pa-all-pop h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 2px 14px 6px;
+  font: 9px var(--sans);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-dim);
+}
+.pa-all-pop h3 i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.pa-all-pop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pa-all-pop li button,
+.pa-all-pop li span {
+  display: block;
+  width: 100%;
+  padding: 6px 14px;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: var(--pa-text);
+  font: 12px/1.35 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.pa-all-pop li span {
+  cursor: default;
+}
+.pa-all-pop li button:hover,
+.pa-all-pop li button:focus-visible {
+  border-left-color: var(--pa-hi);
+  background: color-mix(in srgb, var(--pa-hi) 8%, transparent);
+  color: var(--pa-hi);
+}
+/* desktop: keep the filter chips clear of the button */
+.pa-root:not(.compact) .pa-legend {
+  left: 120px;
+}
+/* phones: just above the payload strip */
+.pa-root.compact .pa-all {
+  left: 6px;
+  bottom: calc(var(--pa-strip-h) + 6px);
+}
+/* phones: the list opens as a sheet over the strip, below the filter chips */
+.pa-root.compact .pa-all-pop {
+  position: fixed;
+  top: 52px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: auto;
+  max-height: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-all-pop {
+    animation: none;
+  }
+}
