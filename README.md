@@ -16,6 +16,8 @@ npm run build      # makes the finished website in dist/
 
 ## Put it online (Cloudflare)
 
+Pushes to `main` deploy automatically to the `k1000-2d-viewer` Worker through Cloudflare Workers Builds.
+
 `npm run build` produces a `dist/` folder of plain files. Upload that folder to any static host. On Cloudflare: Workers & Pages → Create → Upload assets (or connect this repository with build command `npm run build` and output folder `dist`).
 
 - `public/_headers` limits which websites may embed the atlas in an iframe (khaero.com). Add domains there.
