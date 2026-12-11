@@ -6,8 +6,9 @@
   "description": "K1000ULE 2D Parts Atlas: an interactive exploded line drawing of the aircraft, its payloads and radios.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && tsc --noEmit -p worker && vite build",
+    "preview": "vite preview",
+    "preview:worker": "npm run build && wrangler dev"
   },
   "dependencies": {
     "react": "^19.3.0",
@@ -18,6 +19,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.1.2",
     "typescript": "~5.9.3",
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "wrangler": "^4.173.1"
   }
 }

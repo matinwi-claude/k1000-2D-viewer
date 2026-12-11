@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#090b0e" />
+    <title>Get embed code · K1000 Parts Atlas</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #090b0e;
+        --panel: #0f1318;
+        --line: rgba(150, 180, 210, 0.18);
+        --line-strong: rgba(150, 185, 220, 0.34);
+        --text: #fefefe;
+        --dim: rgba(254, 254, 254, 0.68);
+        --accent: #7fc0ff;
+        --royal: #2f55b0;
+        --electric: #407bfa;
+        --bad: #ff8a7a;
+        --ok: #5ed39a;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.55 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 40px) 64px;
+      }
+      main { max-width: 760px; margin: 0 auto; }
+      h1 { font-size: clamp(22px, 3.2vw, 28px); font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
+      h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+      p { margin: 0 0 12px; color: var(--dim); }
+      a { color: var(--accent); }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 28px); margin-top: 24px; }
+      label { display: block; font-weight: 500; margin: 16px 0 6px; }
+      label:first-child { margin-top: 0; }
+      .hint { font-size: 13px; color: var(--dim); margin: 6px 0 0; }
+      input[type='text'], input[type='password'], textarea {
+        width: 100%; font: inherit; color: var(--text); background: #07090c;
+        border: 1px solid var(--line-strong); border-radius: 9px; padding: 10px 12px;
+      }
+      input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
+      .row > div { display: flex; flex-direction: column; gap: 6px; }
+      .row label { margin: 0; }
+      select { font: inherit; color: var(--text); background: #07090c; border: 1px solid var(--line-strong); border-radius: 9px; padding: 8px 10px; }
+      .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+      button {
+        font: inherit; font-weight: 600; color: #fff; background: var(--royal);
+        border: 1px solid var(--electric); border-radius: 9px; padding: 10px 18px; cursor: pointer; margin-top: 22px;
+      }
+      button:hover { background: var(--electric); }
+      button[disabled] { opacity: 0.6; cursor: progress; }
+      button.secondary { background: transparent; border-color: var(--line-strong); margin-top: 10px; }
+      .msg { margin: 14px 0 0; font-size: 14px; }
+      .msg.bad { color: var(--bad); }
+      .msg.ok { color: var(--ok); }
+      textarea { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 200px; resize: vertical; }
+      .preview { width: 100%; aspect-ratio: 16 / 10; min-height: min(480px, 120vw); border: 0; border-radius: 12px; background: #000; margin-top: 12px; }
+      ol { color: var(--dim); padding-left: 20px; margin: 0 0 12px; }
+      ol li { margin-bottom: 4px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Embed the K1000 Parts Atlas</h1>
+      <p>
+        Put the interactive atlas on your own website. Embedding is limited to verified partners: enter the access
+        password you were given and your website's address, and you get a code that works on that website only.
+      </p>
+      <p>Don't have a password? Ask the K1000 team for access.</p>
+
+      <form class="card" id="form" autocomplete="off" novalidate>
+        <label for="sites">Your website</label>
+        <input id="sites" type="text" inputmode="url" placeholder="example.com" required spellcheck="false" autocapitalize="off" />
+        <p class="hint">The address of the website the atlas will appear on. Its www. form is included. For several websites, separate them with spaces (up to 5).</p>
+
+        <label for="password">Access password</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+
+        <div class="row">
+          <div>
+            <label for="theme">Look</label>
+            <select id="theme">
+              <option value="">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <label class="check"><input id="labels" type="checkbox" checked /> Show part labels</label>
+          </div>
+        </div>
+
+        <button id="submit" type="submit">Get embed code</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="card" id="result" hidden>
+        <h2>Your embed code</h2>
+        <ol>
+          <li>Copy the code below.</li>
+          <li>Paste it into your page where the atlas should appear (in most site builders, add an “HTML” or “Embed code” block).</li>
+          <li>Publish your page. The atlas will show only on <strong id="where"></strong>.</li>
+        </ol>
+        <textarea id="code" readonly aria-label="Embed code"></textarea>
+        <button class="secondary" id="copy" type="button">Copy code</button>
+        <p class="msg ok" id="copied" role="status" aria-live="polite"></p>
+
+        <h2 style="margin-top: 26px">Preview</h2>
+        <iframe class="preview" id="preview" title="K1000ULE Parts Atlas preview" loading="lazy"></iframe>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const ERRORS = {
+        'wrong-password': 'That password is not right.',
+        'too-many': 'Too many attempts. Wait a minute and try again.',
+        'no-site': 'Enter the address of your website.',
+        'too-many-sites': 'You can add up to 5 websites in one code.',
+        'not-configured': 'Embedding is not switched on yet. Please contact the K1000 team.',
+      };
+      let last = null;
+
+      function iframeCode(src) {
+        return [
+          '<iframe',
+          `  src="${src}"`,
+          '  title="K1000ULE Parts Atlas"',
+          '  style="width:100%; aspect-ratio:16/10; min-height:min(560px,130vw); border:0; border-radius:12px;"',
+          '  loading="lazy"',
+          '  allow="fullscreen">',
+          '</iframe>',
+        ].join('\n');
+      }
+
+      function render() {
+        if (!last) return;
+        const q = new URLSearchParams({ embed: '1' });
+        if ($('theme').value) q.set('theme', $('theme').value);
+        if (!$('labels').checked) q.set('labels', '0');
+        q.set('key', last.key);
+        const src = `${location.origin}/?${q}`;
+        $('code').value = iframeCode(src);
+        if ($('preview').src !== src) $('preview').src = src;
+      }
+
+      $('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = $('msg');
+        msg.className = 'msg';
+        msg.textContent = '';
+        const sites = $('sites').value.split(/[\s,]+/).filter(Boolean);
+        if (!sites.length) { msg.className = 'msg bad'; msg.textContent = ERRORS['no-site']; $('sites').focus(); return; }
+        if (!$('password').value) { msg.className = 'msg bad'; msg.textContent = 'Enter the access password.'; $('password').focus(); return; }
+        $('submit').disabled = true;
+        msg.textContent = 'Checking…';
+        try {
+          const r = await fetch('/api/embed-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: $('password').value, sites }),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            msg.className = 'msg bad';
+            msg.textContent =
+              data.error === 'bad-site' ? `“${data.site}” doesn't look like a website address. Use a form like example.com.`
+              : data.error === 'blocked-site' ? `${data.site} is not allowed to embed the atlas. Please contact the K1000 team.`
+              : ERRORS[data.error] || 'Something went wrong. Please try again.';
+            return;
+          }
+          last = data;
+          msg.className = 'msg ok';
+          msg.textContent = 'Done. Your code is below.';
+          $('password').value = '';
+          $('where').textContent = data.sites.flatMap((s) => [s, 'www.' + s]).join(', ');
+          $('result').hidden = false;
+          render();
+          $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch {
+          msg.className = 'msg bad';
+          msg.textContent = 'Could not reach the server. Check your connection and try again.';
+        } finally {
+          $('submit').disabled = false;
+        }
+      });
+
+      $('theme').addEventListener('change', render);
+      $('labels').addEventListener('change', render);
+      $('copy').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($('code').value);
+        } catch {
+          $('code').select();
+          document.execCommand('copy');
+        }
+        $('copied').textContent = 'Copied.';
+        setTimeout(() => ($('copied').textContent = ''), 2000);
+      });
+    </script>
+  </body>
+</html>

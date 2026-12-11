@@ -1,0 +1,26 @@
+// Cloudflare settings for the k1000-2d-viewer Worker.
+// Pushes to main deploy automatically (Workers Builds runs `npm run build`, then `npx wrangler deploy`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "k1000-2d-viewer",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker sees every request first, so it can decide who may embed the atlas.
+    "run_worker_first": true
+  },
+  "vars": {
+    // Websites that may always embed the atlas, without an embed key. Separate with spaces.
+    // A site covers itself and its www. form.
+    "ALWAYS_ALLOWED_SITES": "khaero.com",
+    // Websites whose embed codes should stop working. Separate with spaces. Example: "example.com other.org"
+    "BLOCKED_SITES": ""
+  },
+  // At most 10 password attempts per minute from one visitor on the "Get embed code" page.
+  "ratelimits": [
+    { "name": "EMBED_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ]
+  // Secrets (set in the Cloudflare dashboard, never here): EMBED_SECRET and EMBED_PASSWORD. See README.
+}

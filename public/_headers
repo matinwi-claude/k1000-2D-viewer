@@ -1,9 +1,8 @@
 # Cloudflare static hosting headers.
+# Which websites may embed the atlas is decided by the Worker (worker/index.ts and wrangler.jsonc), not here.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  # Only these websites may show the atlas in an iframe. Add domains separated by spaces.
-  Content-Security-Policy: frame-ancestors 'self' https://www.khaero.com https://khaero.com
