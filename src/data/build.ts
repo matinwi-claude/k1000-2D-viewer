@@ -58,3 +58,20 @@ export function isAbsent(s: { configuration: Configuration; power: PowerOption; 
   if (s.power === 'non-solar' && SOLAR_PARTS.has(id)) return true;
   return BUILD_PAYLOAD_IDS.has(id) && !s.payloads.includes(id);
 }
+
+/**
+ * Radios named in the "All Payloads and Radios" list (bottom-left button of the 2D atlas), in this order.
+ * `id` links a name to a radio drawn in the atlas, so it opens that radio's specifications.
+ */
+export const RADIO_NAMES: { name: string; id?: string }[] = [
+  { name: 'StreamCaster 5200' },
+  { name: 'StreamCaster 4200', id: 'silvus' },
+  { name: 'StreamCaster 4400', id: 'silvus-4400' },
+  { name: 'TW-880 / TW Ghost 880 Embedded Module', id: 'tw880' },
+  { name: 'RF-9820S-ER' },
+  { name: 'AN/PRC-163' },
+  { name: 'MPU5', id: 'mpu5' },
+  { name: 'MPU6' },
+  { name: 'Starshield Mini' },
+  { name: 'Starlink Mini' },
+];

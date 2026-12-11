@@ -109,3 +109,12 @@ export const IconBuild = ({ size, ...p }: P) => (
     <circle cx="11" cy="17.5" r="1.8" fill="currentColor" stroke="none" />
   </svg>
 );
+
+export const IconList = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11" />
+    <rect x="3.6" y="5" width="3" height="3" rx="0.5" />
+    <rect x="3.6" y="10.5" width="3" height="3" rx="0.5" />
+    <rect x="3.6" y="16" width="3" height="3" rx="0.5" />
+  </svg>
+);

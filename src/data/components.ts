@@ -34,6 +34,8 @@ export interface Spec {
 export interface DroneComponent {
   id: string;
   name: string;
+  /** shorter name for tight spots (payload cards); falls back to name */
+  shortName?: string;
   category: CategoryId;
   system: string;
   type: string;
@@ -62,7 +64,7 @@ export type SpecGroup = 'Airframe' | 'Payload' | 'Sensor' | 'Propulsion' | 'Feat
 export interface SpecSheet {
   group: SpecGroup;
   material: string;
-  /** short description, shown under the group / type line */
+  /** short description, shown under the group / type line (a blank line starts a new paragraph) */
   summary?: string;
   /** extra rows for the specifications panel (a list value renders as bullet points) */
   extra?: [string, string | string[]][];
@@ -681,12 +683,13 @@ export const COMPONENTS: DroneComponent[] = [
   // ───────────────────────── PAYLOAD (2D atlas only)
   {
     id: 'atne',
-    name: 'ATNE',
+    name: 'ATNE++: Aerial Tier Network Extension ++',
+    shortName: 'ATNE++',
     category: 'payload',
     system: 'Mission Payload',
     type: 'Mission Payload',
     partNumber: 'K1-PLD-A01',
-    description: 'ATNE mission payload.',
+    description: 'ATNE++ (Aerial Tier Network Extension ++) mission payload.',
     position: [0, -0.02, -0.19],
     location: 'Payload',
     relatedComponents: [],
@@ -894,7 +897,13 @@ const SPECS: Record<string, SpecSheet> = {
       ['Power', '15W average, 75W peak consumption. 24VDC regulated input'],
     ],
   },
-  atne: { group: 'Payload', material: 'Aluminum' },
+  atne: {
+    group: 'Payload',
+    material: 'Aluminum',
+    summary:
+      'Expands the K1000ULE’s role as an airborne communications mesh-enabled, multi-waveform self-healing network that provides voice and data connectivity when it matters most.\n\n' +
+      'It bridges legacy and modern tactical data links and radio waveforms. Equipped with NSA Type 1, 2, and 3 encryption. ATNE++ is the glue for NextGen C2 (JADC2). It ensures redundant and resilient communications, adapting in real time to keep joint forces connected at the tactical edge.',
+  },
   starlink: {
     group: 'Payload',
     material: 'Aluminum',
