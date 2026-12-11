@@ -1,0 +1,9 @@
+# Cloudflare static hosting headers.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  # Only these websites may show the atlas in an iframe. Add domains separated by spaces.
+  Content-Security-Policy: frame-ancestors 'self' https://www.khaero.com https://khaero.com
