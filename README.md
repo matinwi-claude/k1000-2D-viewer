@@ -20,48 +20,26 @@ Pushes to `main` deploy automatically to the `k1000-2d-viewer` Worker through Cl
 
 The Worker (`worker/index.ts`) serves the built site from `dist/` and decides which websites may show the atlas in an iframe. `public/_redirects` makes `/parts` show the atlas too, so older links keep working.
 
-To try the Worker on your computer: put `EMBED_SECRET="anything"` and `EMBED_PASSWORD="anything"` in a file called `.dev.vars`, then run `npm run preview:worker`.
+To try the Worker on your computer: `npm run preview:worker`.
 
 ## Embedding: who may show the atlas on their website
 
-Other websites can show the atlas only if they are allowed. The browser enforces this, so copying someone's iframe code to another website does not work.
+Only the websites listed in `ALLOWED_SITES` in `wrangler.jsonc` can show the atlas in an iframe. Today that is khaero.com (and www.khaero.com). The browser enforces this, so the atlas won't appear on any other website, even with the same code.
 
-- **Always allowed** (no key needed): the websites in `ALWAYS_ALLOWED_SITES` in `wrangler.jsonc`. Today that is khaero.com (and www.khaero.com).
-- **Verified partners**: they open **`/embed`** on the atlas's address, type the access password and their website, and get a ready-made iframe code. The code carries a signed key that works only on the website they typed (and its www. form).
+**To add a website:** in `wrangler.jsonc`, add it inside the quotes after `ALLOWED_SITES`, separated by a space, e.g. `"khaero.com example.com"`, and commit to `main`. It works a minute or two later, after the automatic deploy. **To remove one**, delete it from the list the same way.
 
-### One-time setup in Cloudflare
-
-Workers & Pages → `k1000-2d-viewer` → Settings → Variables and Secrets → Add, type **Secret**:
-
-| Name | Value |
-| --- | --- |
-| `EMBED_PASSWORD` | The password you give verified partners. |
-| `EMBED_SECRET` | A long random string that signs the keys, e.g. from `openssl rand -base64 32`. Nobody needs to know it. |
-
-Until both are set, `/embed` says embedding is not switched on, and only the always-allowed sites can embed.
-
-### Everyday changes
-
-- **Let someone embed:** give them the `/embed` address and the password.
-- **Stop one website:** add it to `BLOCKED_SITES` in `wrangler.jsonc` (separate with spaces, e.g. `"example.com other.org"`) and commit to `main`. Its codes stop working after the deploy, and `/embed` refuses to make new ones for it. Remove it from the list to allow it again.
-- **Change the password:** change the `EMBED_PASSWORD` secret. Codes already handed out keep working.
-- **Cancel every code ever handed out:** change the `EMBED_SECRET` secret. Partners then need to make a new code on `/embed`.
-- **Add a site that never needs a code:** add it to `ALWAYS_ALLOWED_SITES` in `wrangler.jsonc`.
-
-### Embed code options
-
-The code from `/embed` looks like this:
+The embed code is the same for every allowed website:
 
 ```html
 <iframe
-  src="https://YOUR-HOST/?embed=1&key=…"
+  src="https://YOUR-HOST/?embed=1"
   title="K1000ULE Parts Atlas"
   style="width:100%; aspect-ratio:16/10; min-height:min(560px,130vw); border:0; border-radius:12px;"
   loading="lazy">
 </iframe>
 ```
 
-Options, added to the address with `&`: `theme=light`, `accent=2f55b0` (highlight colour), `component=eo-ir` (open with a part selected), `labels=0` (hide labels). Always-allowed sites can leave out `key`.
+Options, added to the address with `&`: `theme=light`, `accent=2f55b0` (highlight colour), `component=eo-ir` (open with a part selected), `labels=0` (hide labels).
 
 ## Where things are
 

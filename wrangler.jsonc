@@ -12,15 +12,9 @@
     "run_worker_first": true
   },
   "vars": {
-    // Websites that may always embed the atlas, without an embed key. Separate with spaces.
-    // A site covers itself and its www. form.
-    "ALWAYS_ALLOWED_SITES": "khaero.com",
-    // Websites whose embed codes should stop working. Separate with spaces. Example: "example.com other.org"
-    "BLOCKED_SITES": ""
-  },
-  // At most 10 password attempts per minute from one visitor on the "Get embed code" page.
-  "ratelimits": [
-    { "name": "EMBED_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
-  ]
-  // Secrets (set in the Cloudflare dashboard, never here): EMBED_SECRET and EMBED_PASSWORD. See README.
+    // ── WEBSITES ALLOWED TO EMBED THE ATLAS ──
+    // Add a website by typing it inside the quotes, separated by a space. Example: "khaero.com example.com"
+    // Each website also covers its www. form. Any website not in this list can't show the atlas.
+    "ALLOWED_SITES": "khaero.com"
+  }
 }
