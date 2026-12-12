@@ -28,7 +28,7 @@ Only the websites listed in `ALLOWED_SITES` in `wrangler.jsonc` can show the atl
 
 **To add a website:** in `wrangler.jsonc`, add it inside the quotes after `ALLOWED_SITES`, separated by a space, e.g. `"khaero.com example.com"`, and commit to `main`. It works a minute or two later, after the automatic deploy. **To remove one**, delete it from the list the same way.
 
-The embed code is the same for every allowed website:
+The embed code is the same for every allowed website. The "Copy embed code" button on the atlas (top left, hidden when embedded) copies it:
 
 ```html
 <iframe
