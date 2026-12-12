@@ -24,7 +24,7 @@ To try the Worker on your computer: `npm run preview:worker`.
 
 ## Embedding: who may show the atlas on their website
 
-Only the websites listed in `ALLOWED_SITES` in `wrangler.jsonc` can show the atlas in an iframe. Today that is khaero.com (and www.khaero.com). The browser enforces this, so the atlas won't appear on any other website, even with the same code.
+Only the websites listed in `ALLOWED_SITES` in `wrangler.jsonc` can show the atlas in an iframe. Today that is khaero.com (and www.khaero.com). The browser enforces this, so the atlas won't appear on any other website, even with the same code. (Wix "Embed HTML" blocks work too: their inner frame on filesusr.com is allowed, but the page around it must still be on the list.)
 
 **To add a website:** in `wrangler.jsonc`, add it inside the quotes after `ALLOWED_SITES`, separated by a space, e.g. `"khaero.com example.com"`, and commit to `main`. It works a minute or two later, after the automatic deploy. **To remove one**, delete it from the list the same way.
 

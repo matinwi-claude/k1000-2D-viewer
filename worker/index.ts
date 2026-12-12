@@ -35,6 +35,14 @@ export function normaliseSite(input: string): string | null {
   return host;
 }
 
+/**
+ * Wix (khaero.com's site builder) puts an "Embed HTML" block inside its own iframe on *.filesusr.com.
+ * The browser checks every frame between the atlas and the top page, so that middle frame must be allowed.
+ * This lets no new website in: the top page must still be one of ALLOWED_SITES.
+ */
+const SITE_BUILDER_FRAMES = ['https://*.filesusr.com'];
+const SITE_BUILDER_HOST_RE = /\.filesusr\.com$/;
+
 /** Every origin that may frame the atlas: each listed site and its www. form. */
 function allowedOrigins(env: Env): string[] {
   const sites = (env.ALLOWED_SITES ?? '')
@@ -55,7 +63,8 @@ function framedByOther(request: Request, origins: string[], selfOrigin: string):
   } catch {
     return false;
   }
-  return parent !== selfOrigin && !origins.includes(parent);
+  if (parent === selfOrigin || origins.includes(parent)) return false;
+  return !(parent.startsWith('https://') && SITE_BUILDER_HOST_RE.test(new URL(parent).hostname));
 }
 
 const NOT_ALLOWED_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,7 +93,7 @@ export default {
 
     const assetResponse = await env.ASSETS.fetch(request);
     const res = new Response(assetResponse.body, assetResponse);
-    res.headers.set('Content-Security-Policy', `frame-ancestors ${["'self'", ...origins].join(' ')}`);
+    res.headers.set('Content-Security-Policy', `frame-ancestors ${["'self'", ...origins, ...SITE_BUILDER_FRAMES].join(' ')}`);
     return res;
   },
 };
