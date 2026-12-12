@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CS
 import { LABELS, type AtlasLabel } from './labels';
 import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, specSheet, type CategoryId } from '../data/components';
 import { BUILD_PAYLOADS } from '../data/build';
-import { IconClose } from '../components/Icons';
+import { IconClose, IconEmbed } from '../components/Icons';
 
 interface Part {
   id: string;
@@ -600,7 +600,39 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         </div>
       )}
 
+      {!EMBED && <CopyEmbed />}
+
       <ItemsPanel selected={selected} thumbs={{ ...THUMBS, battery: PART_MAP.battery }} compact={compact} onSelect={select} onStep={step} onGrow={setGrow} />
+    </div>
+  );
+}
+
+/** The iframe code other websites paste. It only shows the atlas on websites in the allowed list (wrangler.jsonc). */
+const EMBED_CODE = `<iframe src="${window.location.origin}/?embed=1" title="K1000ULE Parts Atlas" style="width:100%; aspect-ratio:16/10; min-height:min(560px,130vw); border:0; border-radius:12px;" loading="lazy" allowfullscreen></iframe>`;
+
+/** "Copy embed code" button (hidden when the atlas is itself embedded). */
+function CopyEmbed() {
+  const [state, setState] = useState<'idle' | 'copied' | 'shown'>('idle');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMBED_CODE);
+      setState('copied');
+      setTimeout(() => setState('idle'), 6000);
+    } catch {
+      setState('shown'); // clipboard blocked: show the code to copy by hand
+    }
+  };
+  return (
+    <div className="pa-embed" onPointerDown={(e) => e.stopPropagation()}>
+      <button onClick={copy} aria-live="polite">
+        <IconEmbed size={13} /> {state === 'copied' ? 'Embed code copied' : 'Copy embed code'}
+      </button>
+      {state !== 'idle' && (
+        <p>
+          {state === 'shown' && <textarea readOnly value={EMBED_CODE} onFocus={(e) => e.currentTarget.select()} aria-label="Embed code" />}
+          The atlas only appears on approved websites. Send your website's address to the K1000 team to get it approved.
+        </p>
+      )}
     </div>
   );
 }
